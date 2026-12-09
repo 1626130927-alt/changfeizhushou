@@ -13,19 +13,8 @@ jobs:
         run: |
           cd ios/App
           sed -i '' -E "s/platform :ios, '[0-9.]+'/platform :ios, '15.0'/" Podfile
-          if ! grep -q "platform :ios" Podfile; then
-            printf "platform :ios, '15.0'\n" | cat - Podfile > Podfile.tmp && mv Podfile.tmp Podfile
-          fi
-          cat >> Podfile <<'EOF'
-
-          post_install do |installer|
-            installer.pods_project.targets.each do |t|
-              t.build_configurations.each do |c|
-                c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-              end
-            end
-          end
-          EOF
+          grep -n "platform :ios" Podfile
+          sed -i '' -E "s/assertDeploymentTarget\(installer\)/installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' } }/" Podfile
           sed -i '' -E "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" App.xcodeproj/project.pbxproj
       - name: Allow HTTP (ATS)
         run: |

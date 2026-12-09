@@ -24,6 +24,21 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsInWebContent bool true" $P || true
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" $P || true
           echo "=== ATS ==="; /usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity" $P
+      - name: Set app icon
+        run: |
+          ICON=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          mkdir -p "$ICON"
+          rm -f "$ICON"/*.png
+          sips -z 1024 1024 icon.png --out "$ICON/AppIcon.png"
+          cat > "$ICON/Contents.json" <<'EOF'
+          {
+            "images": [
+              { "filename": "AppIcon.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          EOF
+          echo "=== ICON ==="; ls -l "$ICON"
       - name: Pods
         run: cd ios/App && pod install --repo-update
       - name: Build unsigned

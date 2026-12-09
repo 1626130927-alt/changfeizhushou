@@ -1,0 +1,10 @@
+{
+  "appId": "com.mimizhu.panel",
+  "appName": "畅飞助手Y",
+  "webDir": "www",
+  "server": {
+    "url": "http://47.117.46.217:8088/",
+    "allowNavigation": ["47.117.46.217"]
+  },
+  "ios": { "contentInset": "always" }
+}
